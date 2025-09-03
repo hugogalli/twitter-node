@@ -2,10 +2,32 @@ services:
   api:
     build: .
     container_name: twitter-node-api
-    volumes:
-      - .:/app
     ports:
       - "3000:3000"
-    environment:
-      NODE_ENV: development
+      - "5555:5555"
+    volumes:
+      - .:/app
+    env_file:
+      - .env
     user: "${UID}:${GID}"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: postgres:16
+    container_name: twitter-node-db
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  pgdata:
