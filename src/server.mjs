@@ -1,20 +1,10 @@
-import Fastify from 'fastify';
-import jwtPlugin from './plugins/jwt.mjs';
-import authRoutes from './routes/auth.mjs';
-import postsRoutes from './routes/posts.mjs';
-import commentsRoutes from './routes/comments.mjs';
-
-const app = Fastify({ logger: true });
-
-app.get('/health', async () => ({ status: 'ok' }));
-
-await app.register(jwtPlugin);
-await app.register(authRoutes);
-await app.register(postsRoutes);
-await app.register(commentsRoutes);
+// src/server.mjs
+import { buildApp } from './app.mjs';
 
 const PORT = process.env.PORT || 3000;
 const HOST = '0.0.0.0';
+
+const app = await buildApp();
 
 try {
   await app.listen({ port: PORT, host: HOST });
