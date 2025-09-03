@@ -1,0 +1,10 @@
+services:
+  api:
+    build: .
+    container_name: twitter-node-api
+    volumes:
+      - .:/app
+    ports:
+      - "3000:3000"
+    environment:
+      NODE_ENV: development
